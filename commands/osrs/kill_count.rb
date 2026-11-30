@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require_relative '../lib/hi_scores'
 require_relative '../models/players'
 require_relative '../lib/command_helper'
@@ -6,9 +8,9 @@ module Commands
   module KillCount
     def self.register(bot)
       CommandHelper.register(bot, :kc, 'Look up OSRS completion count for a player') do |cmd|
-        cmd.string('player', "Player name (RSN)", required: false)
+        cmd.string('player', 'Player name (RSN)', required: false)
       end
-      
+
       bot.application_command(:kc) do |event|
         linked = Players.name_for(event.user.id).to_s
         name = event.options['player'].to_s.strip
@@ -30,12 +32,15 @@ module Commands
           data = Hiscores.fetch(name)
           if data
             sections = Hiscores.kill_scores(name, data)
-            event.edit_response do |builder| 
+            event.edit_response do |builder|
               builder.add_embed do |embed|
                 embed.title = "#{name}:  Bosses/Activity counts"
                 embed.color = 0xC8AA6E
-                embed.author = { name: event.user.display_name, icon_url: event.user.avatar_url} if linked.casecmp?(name)
-                embed.footer = { text: "Data from OSRS highscores" }
+                if linked.casecmp?(name)
+                  embed.author = { name: event.user.display_name,
+                                   icon_url: event.user.avatar_url }
+                end
+                embed.footer = { text: 'Data from OSRS highscores' }
                 embed.description = sections.map do |section|
                   title, *lines = section.lines(chomp: true)
                   "**#{title}**\n```\n#{lines.join("\n")}\n```"
