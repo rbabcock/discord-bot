@@ -1,10 +1,12 @@
+# frozen_string_literal: true
+
 require_relative '../lib/hi_scores'
 require_relative '../models/players'
 require_relative '../lib/command_helper'
 module Commands
   module Stats
     def self.register(bot)
-     CommandHelper.register(bot, :stats, 'Look up OSRS stats for a player') do |cmd|
+      CommandHelper.register(bot, :stats, 'Look up OSRS stats for a player') do |cmd|
         cmd.string('player', 'Player name (RSN)', required: false)
       end
 
@@ -14,10 +16,10 @@ module Commands
         name = linked if name.empty?
 
         if name.empty?
-          event.respond(content: "Give me a name, or link yours first with `/setname`.", ephemeral: true)
+          event.respond(content: 'Give me a name, or link yours first with `/setname`.', ephemeral: true)
           next
         end
-        
+
         unless name.match?(Hiscores::NAME_REGEX)
           event.respond(content: "That doesn't look like a valid OSRS name.", ephemeral: true)
           next
@@ -29,11 +31,14 @@ module Commands
           data = Hiscores.fetch(name)
           if data
             event.edit_response do |builder|
-              builder.add_embed do |embed| 
+              builder.add_embed do |embed|
                 embed.title = "#{name}: Total Stats"
                 embed.color = 0xC8AA6E
-                embed.author = { name: event.user.display_name, icon_url: event.user.avatar_url} if linked.casecmp?(name)
-                embed.footer = { text: "Data from OSRS highscores"}
+                if linked.casecmp?(name)
+                  embed.author = { name: event.user.display_name,
+                                   icon_url: event.user.avatar_url }
+                end
+                embed.footer = { text: 'Data from OSRS highscores' }
                 embed.description = Hiscores.format_stats(name, data)
               end
             end
