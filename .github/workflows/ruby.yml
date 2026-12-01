@@ -36,3 +36,20 @@ jobs:
         bundler-cache: true # runs 'bundle install' and caches installed gems automatically
     - name: Run tests
       run: bundle exec rspec
+
+  migrations:
+    
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        ruby-version: ['4.0']
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Run migrations
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-verison: ${{matrix.ruby-version}}
+        bundler-cache: true
+    - name: run migrations
+      run: bundle exec rake db:migrate
