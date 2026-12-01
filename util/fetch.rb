@@ -4,23 +4,29 @@ require 'uri'
 require 'net/http'
 require 'json'
 
-class Util
-  def fetch_data(url, encode_param, param_value)
+module Util # rubocop:disable Style/Documentation
+  class HTTPError < StandardError # rubocop:disable Style/Documentation
+    attr_reader :status
+
+    def initialize(url, status)
+      @status = status
+      super("#{url} returned HTTP #{status}")
+    end
+  end
+
+  def self.fetch_data(url, params = {}) # rubocop:disable Metrics/MethodLength
     uri = URI.parse(url)
-    query_param(uri, encode_param, param_value)
+    uri.query = URI.encode_www_form(params) unless params.empty?
 
-    req = Net::HTTP::Get.new(uri)
-
-    res = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 5, read_timeout: 5) { |http| http.request(req) }
+    res = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https', open_timeout: 5,
+                                              read_timeout: 5) do |http|
+      http.request(Net::HTTP::Get.new(uri))
+    end
 
     case res
     when Net::HTTPSuccess then JSON.parse(res.body)
     when Net::HTTPNotFound then nil
-    else raise "#{url} return HTTP #{res.code}"
+    else raise HTTPError.new(url, res.code)
     end
-  end
-
-  def query_param(uri, param, value)
-    uri.query = URI.encode_www_form({ param => value })
   end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class Cache
+class Cache # rubocop:disable Style/Documentation
   def initialize(ttl: 300)
     @ttl = ttl
     @store = {}
@@ -16,7 +16,7 @@ class Cache
     value = yield
 
     @muxet.synchronize do
-      @store[key] = { value: value, expired_at: now + @ttl }
+      @store[key] = { value: value, expired_at: now + ttl }
     end
 
     value

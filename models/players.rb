@@ -3,7 +3,7 @@
 require_relative '../lib/hi_scores'
 require_relative '../lib/database'
 
-class Players < ActiveRecord::Base
+class Players < ActiveRecord::Base # rubocop:disable Style/Documentation
   validates :discord_id, presence: true, uniqueness: true
   validates :osrs_name, format: { with: Hiscores::NAME_REGEX }
 
