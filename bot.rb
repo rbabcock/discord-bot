@@ -7,7 +7,7 @@ $stdout.sync = true
 
 bot = Discordrb::Bot.new(token: ENV.fetch('BOT_TOKEN'), intents: [:servers])
 
-Dir[File.join(__dir__, 'commands', '*.rb')].sort.each { |file| require file }
+Dir[File.join(__dir__, 'commands', '**', '*.rb')].sort.each { |file| require file }
 
 Commands.constants.each do |name|
   mod = Commands.const_get(name)
