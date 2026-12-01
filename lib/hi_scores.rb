@@ -4,7 +4,7 @@ require 'net/http'
 require 'json'
 require 'uri'
 
-module Hiscores
+module Hiscores # rubocop:disable Style/Documentation
   URL = 'https://secure.runescape.com/m=hiscore_oldschool/index_lite.json'
   NAME_REGEX = /\A[a-zA-Z0-9 _-]{1,12}\z/.freeze
   BOSS_START = 'Abyssal Sire'
@@ -30,7 +30,7 @@ module Hiscores
     num.to_i.to_s.reverse.scan(/\d{1,3}/).join(',').reverse
   end
 
-  def self.format_stats(name, data)
+  def self.format_stats(name, data) # rubocop:disable Metrics/AbcSize
     skills = data['skills']
     overall = skills.find { |s| s['name'] == 'Overall' }
     lines = skills.reject { |s| s['name'] == 'Overall' }.map do |s|
@@ -51,7 +51,7 @@ module Hiscores
     { misc: misc, clues: clues, bosses: boss }
   end
 
-  def self.kill_scores(_name, data)
+  def self.kill_scores(_name, data) # rubocop:disable Metrics/AbcSize
     groups = group_activities(data).transform_values { |list| list.select { |a| a['score'].to_i.positive? } }
 
     { bosses: 'Bosses', clues: 'Clue Scrolls', misc: 'Minigames' }.filter_map do |key, title|
