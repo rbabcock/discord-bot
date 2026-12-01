@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require_relative '../lib/hi_scores'
-require_relative '../models/players'
-require_relative '../lib/command_helper'
+require_relative '../../lib/hi_scores'
+require_relative '../../models/players'
+require_relative '../../lib/command_helper'
 
 module Commands
   module KillCount
@@ -12,7 +12,7 @@ module Commands
       end
 
       bot.application_command(:kc) do |event|
-        linked = Players.name_for(event.user.id).to_s
+        linked = Players.osrs_name(event.user.id).to_s
         name = event.options['player'].to_s.strip
         name = linked if name.empty?
 
