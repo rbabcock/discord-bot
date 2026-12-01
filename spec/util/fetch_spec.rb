@@ -30,7 +30,7 @@ RSpec.describe Util do # rubocop:disable Metrics/BlockLength
     sent.uri.to_s
   end
 
-  describe '#fetch_data' do # rubocop:disable Metrics/BlockLength
+  describe '.fetch_data' do # rubocop:disable Metrics/BlockLength
     context 'when the response is successful (2xx)' do
       it 'returns the parsed JSON body' do
         stub_http(build_response(Net::HTTPOK, '200', 'OK', '{"name":"zezima","level":99}'))
@@ -51,14 +51,14 @@ RSpec.describe Util do # rubocop:disable Metrics/BlockLength
       it 'raises an error including the HTTP status code' do
         stub_http(build_response(Net::HTTPInternalServerError, '500', 'Internal Server Error'))
 
-        expect { util.fetch_data(url, params) }.to raise_error(RuntimeError, /HTTP 500/)
+        expect { util.fetch_data(url, params) }.to raise_error(Util::HTTPError, /HTTP 500/)
       end
 
       it 'does not include the query string (which may hold an API key) in the error' do
         stub_http(build_response(Net::HTTPForbidden, '403', 'Forbidden'))
 
         expect { util.fetch_data(url, key: 'SECRET') }
-          .to raise_error(RuntimeError) { |e| expect(e.message).not_to include('SECRET') }
+          .to raise_error(Util::HTTPError) { |e| expect(e.message).not_to include('SECRET') }
       end
     end
 
