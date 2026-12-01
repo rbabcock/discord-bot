@@ -6,8 +6,8 @@ class Steam # rubocop:disable Style/Documentation
   RESOLVE_VANITY_URL = 'ISteamUser/ResolveVanityURL/v1/'
   OWNED_GAMES = 'IPlayerService/GetOwnedGames/v1/'
   BASE_URL = 'https://api.steampowered.com'
-  STEAM_ID_REGEX = /\A7656119\d{10}\z/.freeze
-  VANITY_REGEX = /\A[A-Za-z0-9_-]{3,32}\z/.freeze
+  STEAM_ID_REGEX = /\A7656119\d{10}\z/
+  VANITY_REGEX = /\A[A-Za-z0-9_-]{3,32}\z/
 
   def self.valid_input?(input)
     input.match?(STEAM_ID_REGEX) || input.match?(VANITY_REGEX)
@@ -15,8 +15,8 @@ class Steam # rubocop:disable Style/Documentation
 
   def self.format_games(data)
     lines = data[:top_games].map do |g|
-      name = g[:name].length > 30 ? "#{g[:name][0, 29]}" : "#{g[:name]}:"
-      format('%-30s %8.1f h', name, g[:hours])
+      name = g[:name].length > 30 ? g[:name][0, 29].to_s : "#{g[:name]}:"
+      format('%<name>-30s %<hours>8.1f h', name: name, hours: g[:hours])
     end
 
     summary = "Owned: **#{data[:game_count]}** | Played: **#{data[:played_games]}**"
