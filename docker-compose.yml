@@ -1,7 +1,7 @@
 services:
   bot: 
     build: .
-    image: discord-bot:0.1.1
+    image: discord-bot:0.1.2
     env_file: .env
     volumes:
     - ./data:/app/data
